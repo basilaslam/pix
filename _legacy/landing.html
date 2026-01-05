@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pix - The Visual PDF Builder for Developers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .gradient-text {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #4f46e5, #9333ea);
+        }
+
+        .grid-bg {
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+
+<body class="bg-white text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- NAVIGATION -->
+    <nav class="fixed w-full z-50 top-0 border-b border-slate-200 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-brand-600 text-white p-1.5 rounded-lg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M15 3h6v6" />
+                            <path d="M10 14L21 3" />
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        </svg>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">Pix</span>
+                </div>
+
+                <!-- Desktop Links -->
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                    <a href="#features" class="hover:text-brand-600 transition">Features</a>
+                    <a href="#templates" class="hover:text-brand-600 transition">Templates</a>
+                    <a href="#developers" class="hover:text-brand-600 transition">Developers</a>
+                    <a href="#pricing" class="hover:text-brand-600 transition">Pricing</a>
+                </div>
+
+                <!-- CTA -->
+                <div class="flex items-center gap-4">
+                    <a href="#" class="hidden md:block text-sm font-medium text-slate-600 hover:text-brand-600">Log
+                        in</a>
+                    <a href="#"
+                        class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-full transition shadow-lg shadow-brand-500/20">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden grid-bg">
+        <!-- Background Glow -->
+        <div
+            class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-brand-500/20 rounded-full blur-[100px] -z-10">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-semibold mb-6 animate-fade-in-up">
+                <span class="flex h-2 w-2 relative">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+                </span>
+                v2.0 is now live with API support
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6">
+                Stop coding PDFs.<br>
+                <span class="gradient-text">Design them.</span>
+            </h1>
+
+            <p class="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+                Build beautiful invoices, reports, and contracts visually. Export as React code or generate PDFs
+                instantly via our API. The Wix for PDFs is finally here.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                <a href="#"
+                    class="w-full sm:w-auto px-8 py-3.5 bg-brand-600 hover:bg-brand-700 text-white rounded-full font-semibold shadow-xl shadow-brand-500/30 transition transform hover:-translate-y-1">
+                    Start Building Free
+                </a>
+                <a href="#developers"
+                    class="w-full sm:w-auto px-8 py-3.5 bg-white border border-slate-200 text-slate-700 hover:border-slate-300 rounded-full font-semibold transition flex items-center justify-center gap-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6" />
+                        <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                    View Documentation
+                </a>
+            </div>
+
+            <!-- UI Mockup -->
+            <div class="relative mx-auto max-w-5xl animate-float">
+                <div class="rounded-xl bg-slate-900 p-2 shadow-2xl ring-1 ring-slate-900/10">
+                    <div
+                        class="rounded-lg bg-slate-800 overflow-hidden relative aspect-[16/9] border border-slate-700/50 flex">
+                        <!-- Sidebar Mockup -->
+                        <div class="w-16 border-r border-slate-700 flex flex-col items-center py-4 gap-4">
+                            <div class="w-8 h-8 bg-slate-700 rounded-md"></div>
+                            <div class="w-8 h-8 bg-slate-700 rounded-md"></div>
+                            <div class="w-8 h-8 bg-slate-700 rounded-md"></div>
+                        </div>
+                        <!-- Canvas Area -->
+                        <div class="flex-1 bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                            <!-- A4 Paper Mockup -->
+                            <div class="bg-white w-[280px] h-[400px] shadow-lg p-6 relative">
+                                <div class="h-4 w-1/3 bg-slate-200 mb-4 rounded"></div>
+                                <div class="h-2 w-full bg-slate-100 mb-2 rounded"></div>
+                                <div class="h-2 w-full bg-slate-100 mb-2 rounded"></div>
+                                <div class="h-2 w-2/3 bg-slate-100 mb-8 rounded"></div>
+                                <!-- Table Mockup -->
+                                <div class="border border-slate-200 rounded">
+                                    <div class="h-6 bg-slate-50 border-b border-slate-200"></div>
+                                    <div class="h-6 border-b border-slate-200"></div>
+                                    <div class="h-6 border-b border-slate-200"></div>
+                                </div>
+                                <!-- Cursor Mockup -->
+                                <div class="absolute bottom-10 right-10 pointer-events-none">
+                                    <svg class="text-brand-600 drop-shadow-md" width="24" height="24"
+                                        viewBox="0 0 24 24" fill="currentColor">
+                                        <path
+                                            d="M5.5 3.21l10.8 5.23c.8.39.95 1.45.28 2.05l-3.37 3.01 2.3 5.5a1 1 0 0 1-1.84.77l-2.3-5.5-2.7 2.7c-.6.6-1.66.45-2.05-.28L1.5 5.92c-.39-.8 1.2-2.3 4-2.71z" />
+                                    </svg>
+                                    <div
+                                        class="bg-brand-600 text-white text-[10px] px-2 py-0.5 rounded-full absolute top-4 left-2">
+                                        You</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Properties Panel -->
+                        <div class="w-48 bg-white border-l border-slate-200 p-3 hidden sm:block">
+                            <div class="h-3 w-1/2 bg-slate-200 mb-4 rounded"></div>
+                            <div class="grid grid-cols-2 gap-2 mb-4">
+                                <div class="h-8 bg-slate-100 rounded"></div>
+                                <div class="h-8 bg-slate-100 rounded"></div>
+                            </div>
+                            <div class="h-32 bg-slate-50 rounded border border-slate-100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOCIAL PROOF -->
+    <section class="py-10 border-y border-slate-100 bg-white">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-6">Generating 10,000+ PDFs daily
+                for teams like</p>
+            <div
+                class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                <!-- Fake Logos for Demo -->
+                <div class="font-bold text-xl flex items-center gap-1">
+                    <div class="w-5 h-5 bg-slate-800 rounded-full"></div> Acme Corp
+                </div>
+                <div class="font-bold text-xl flex items-center gap-1">
+                    <div class="w-5 h-5 bg-slate-800 transform rotate-45"></div> Vertex
+                </div>
+                <div class="font-bold text-xl flex items-center gap-1">
+                    <div class="w-5 h-5 border-2 border-slate-800 rounded-sm"></div> Layers
+                </div>
+                <div class="font-bold text-xl flex items-center gap-1">
+                    <div class="w-5 h-5 bg-slate-800 rounded-tr-lg"></div> Sisyphus
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES (Bento Grid) -->
+    <section id="features" class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl mb-4">Everything you need to
+                    ship PDFs</h2>
+                <p class="text-lg text-slate-500">From a simple drag-and-drop editor to a powerful rendering API, Pix
+                    handles the entire document lifecycle.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1: The Builder -->
+                <div
+                    class="col-span-1 md:col-span-2 bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                    <div
+                        class="h-10 w-10 bg-brand-100 rounded-lg flex items-center justify-center text-brand-600 mb-4 group-hover:scale-110 transition">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Visual WYSIWYG Editor</h3>
+                    <p class="text-slate-500 mb-6">Drag text, images, tables, and shapes onto an A4 canvas. Align with
+                        magnetic grids. What you see is exactly what you export.</p>
+                    <div
+                        class="bg-slate-50 rounded-lg border border-slate-100 p-4 h-32 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 grid-bg opacity-50"></div>
+                        <div
+                            class="bg-white shadow-sm border border-slate-200 px-4 py-2 rounded text-sm text-slate-600">
+                            Invoice #001</div>
+                    </div>
+                </div>
+
+                <!-- Feature 2: Data Binding -->
+                <div
+                    class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                    <div
+                        class="h-10 w-10 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600 mb-4 group-hover:scale-110 transition">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M4 7V4h16v3" />
+                            <path d="M9 20h6" />
+                            <path d="M12 4v16" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Dynamic Variables</h3>
+                    <p class="text-slate-500">Inject data dynamically. Use <code>{{customer_name}}</code> syntax to
+                        personalize standard templates automatically.</p>
+                </div>
+
+                <!-- Feature 3: Export Code -->
+                <div
+                    class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition group">
+                    <div
+                        class="h-10 w-10 bg-cyan-100 rounded-lg flex items-center justify-center text-cyan-600 mb-4 group-hover:scale-110 transition">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="16 18 22 12 16 6" />
+                            <polyline points="8 6 2 12 8 18" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">React Export</h3>
+                    <p class="text-slate-500">Don't want our hosting? Fine. Export the design as clean
+                        <code>@react-pdf/renderer</code> JSX code and run it yourself.</p>
+                </div>
+
+                <!-- Feature 4: API (Big Card) -->
+                <div
+                    class="col-span-1 md:col-span-2 bg-slate-900 rounded-2xl p-8 border border-slate-800 shadow-sm hover:shadow-md transition relative overflow-hidden group">
+                    <div class="relative z-10">
+                        <div
+                            class="h-10 w-10 bg-slate-800 rounded-lg flex items-center justify-center text-brand-400 mb-4 group-hover:scale-110 transition">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2 text-white">Headless Generation API</h3>
+                        <p class="text-slate-400 max-w-md">Send JSON data to our API endpoint and get a PDF URL back in
+                            milliseconds. Perfect for bulk invoice generation.</p>
+                    </div>
+                    <!-- Fake Code Background -->
+                    <div class="absolute top-8 right-0 w-1/2 opacity-20 font-mono text-xs text-brand-300">
+                        <div class="bg-slate-800 p-4 rounded-tl-xl border-l border-t border-slate-700">
+                            POST /api/v1/generate<br>
+                            {<br>
+                            &nbsp;&nbsp;"template": "inv_001",<br>
+                            &nbsp;&nbsp;"data": { "total": "$500" }<br>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEVELOPER SECTION -->
+    <section id="developers" class="py-24 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-16">
+            <div class="flex-1">
+                <h2 class="text-3xl font-bold tracking-tight mb-6">Designed for Developers,<br>Loved by Designers</h2>
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div
+                            class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 mt-1">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Clean Code Export</h4>
+                            <p class="text-slate-500 text-sm mt-1">No messy iframe HTML. We generate clean,
+                                component-based React code.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 mt-1">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Type-Safe</h4>
+                            <p class="text-slate-500 text-sm mt-1">Compatible with TypeScript projects out of the box.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 mt-1">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Zero Config</h4>
+                            <p class="text-slate-500 text-sm mt-1">Works with any Stack: Next.js, Remix, Node, Python,
+                                or Go.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-10">
+                    <a href="#" class="text-brand-600 font-medium hover:text-brand-700 flex items-center gap-2">
+                        Read the API Docs <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Code Block Visual -->
+            <div class="flex-1 w-full max-w-lg">
+                <div class="rounded-xl bg-slate-900 shadow-2xl overflow-hidden ring-1 ring-white/10">
+                    <div class="flex items-center gap-2 px-4 py-3 bg-slate-800 border-b border-slate-700">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <div class="ml-2 text-xs text-slate-400 font-mono">InvoiceDocument.jsx</div>
+                    </div>
+                    <div class="p-6 overflow-x-auto">
+                        <pre class="font-mono text-sm leading-6">
+<span class="text-purple-400">import</span> <span class="text-blue-400">{</span> <span class="text-yellow-200">Page</span>, <span class="text-yellow-200">Text</span>, <span class="text-yellow-200">View</span> <span class="text-blue-400">}</span> <span class="text-purple-400">from</span> <span class="text-green-400">'@react-pdf/renderer'</span>;
+
+<span class="text-purple-400">const</span> <span class="text-yellow-200">MyDoc</span> <span class="text-blue-400">=</span> <span class="text-blue-400">()</span> <span class="text-blue-400">=></span> (
+  <span class="text-blue-400">&lt;</span><span class="text-yellow-200">Document</span><span class="text-blue-400">&gt;</span>
+    <span class="text-blue-400">&lt;</span><span class="text-yellow-200">Page</span> <span class="text-sky-300">size</span>=<span class="text-green-400">"A4"</span> <span class="text-sky-300">style</span>=<span class="text-blue-400">{</span><span class="text-yellow-200">styles</span>.<span class="text-blue-300">page</span><span class="text-blue-400">}</span><span class="text-blue-400">&gt;</span>
+      <span class="text-blue-400">&lt;</span><span class="text-yellow-200">View</span> <span class="text-sky-300">style</span>=<span class="text-blue-400">{</span><span class="text-yellow-200">styles</span>.<span class="text-blue-300">header</span><span class="text-blue-400">}</span><span class="text-blue-400">&gt;</span>
+        <span class="text-blue-400">&lt;</span><span class="text-yellow-200">Text</span><span class="text-blue-400">&gt;</span>Pix Generated PDF<span class="text-blue-400">&lt;/</span><span class="text-yellow-200">Text</span><span class="text-blue-400">&gt;</span>
+      <span class="text-blue-400">&lt;/</span><span class="text-yellow-200">View</span><span class="text-blue-400">&gt;</span>
+      <span class="text-gray-500">// Elements are absolute positioned</span>
+      <span class="text-blue-400">&lt;</span><span class="text-yellow-200">View</span> <span class="text-sky-300">style</span>=<span class="text-blue-400">{{</span> <span class="text-blue-300">top</span>: <span class="text-green-400">100</span>, <span class="text-blue-300">left</span>: <span class="text-green-400">20</span> <span class="text-blue-400">}}</span><span class="text-blue-400">/&gt;</span>
+    <span class="text-blue-400">&lt;/</span><span class="text-yellow-200">Page</span><span class="text-blue-400">&gt;</span>
+  <span class="text-blue-400">&lt;/</span><span class="text-yellow-200">Document</span><span class="text-blue-400">&gt;</span>
+);
+</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-3xl font-bold tracking-tight mb-4">Pricing that scales with you</h2>
+                <p class="text-lg text-slate-500">Start for free, upgrade when you need the API.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Free -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <h3 class="text-lg font-semibold text-slate-900">Starter</h3>
+                    <div class="mt-4 mb-6">
+                        <span class="text-4xl font-bold">$0</span><span class="text-slate-500">/mo</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-8">Perfect for hobbyists trying out the editor.</p>
+                    <ul class="space-y-4 mb-8 flex-1">
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Unlimited Projects (Local)
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Standard PDF Export
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            5 Templates
+                        </li>
+                    </ul>
+                    <a href="#"
+                        class="block w-full py-2.5 text-center text-sm font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition">Start
+                        Free</a>
+                </div>
+
+                <!-- PRO (Highlighted) -->
+                <div
+                    class="bg-white p-8 rounded-2xl border-2 border-brand-600 shadow-xl scale-105 relative flex flex-col">
+                    <div
+                        class="absolute top-0 right-0 bg-brand-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
+                        POPULAR</div>
+                    <h3 class="text-lg font-semibold text-slate-900">Pro</h3>
+                    <div class="mt-4 mb-6">
+                        <span class="text-4xl font-bold">$19</span><span class="text-slate-500">/mo</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-8">For freelancers and power users.</p>
+                    <ul class="space-y-4 mb-8 flex-1">
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Cloud Save (Unlimited)
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <b>React Code Export</b>
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            All Premium Templates
+                        </li>
+                    </ul>
+                    <a href="#"
+                        class="block w-full py-2.5 text-center text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition">Get
+                        Pro</a>
+                </div>
+
+                <!-- API -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <h3 class="text-lg font-semibold text-slate-900">API</h3>
+                    <div class="mt-4 mb-6">
+                        <span class="text-4xl font-bold">$49</span><span class="text-slate-500">/mo</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-8">Automate generation for your app.</p>
+                    <ul class="space-y-4 mb-8 flex-1">
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Everything in Pro
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            5,000 PDF Generations
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Priority Support
+                        </li>
+                    </ul>
+                    <a href="#"
+                        class="block w-full py-2.5 text-center text-sm font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition">Contact
+                        Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="bg-brand-600 text-white p-1 rounded-md">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M15 3h6v6" />
+                                <path d="M10 14L21 3" />
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                            </svg>
+                        </div>
+                        <span class="font-bold text-lg text-slate-900">Pix</span>
+                    </div>
+                    <p class="text-sm text-slate-500">The standard for visual PDF generation.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-slate-900 mb-4">Product</h4>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li><a href="#" class="hover:text-brand-600">Editor</a></li>
+                        <li><a href="#" class="hover:text-brand-600">Templates</a></li>
+                        <li><a href="#" class="hover:text-brand-600">API</a></li>
+                        <li><a href="#" class="hover:text-brand-600">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-slate-900 mb-4">Resources</h4>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li><a href="#" class="hover:text-brand-600">Documentation</a></li>
+                        <li><a href="#" class="hover:text-brand-600">Blog</a></li>
+                        <li><a href="#" class="hover:text-brand-600">Community</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-slate-900 mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li><a href="#" class="hover:text-brand-600">About</a></li>
+                        <li><a href="#" class="hover:text-brand-600">Legal</a></li>
+                        <li><a href="#" class="hover:text-brand-600">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-slate-400">© 2024 Pix Inc. All rights reserved.</p>
+                <div class="flex gap-4">
+                    <!-- Social icons -->
+                    <a href="#" class="text-slate-400 hover:text-slate-600"><svg width="20" height="20"
+                            fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+                        </svg></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

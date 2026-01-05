@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pix Pro - SaaS PDF Builder</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* SaaS UI Polish */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        #canvas-workspace {
+            background-color: white;
+            background-image:
+                linear-gradient(to right, #f0f0f0 1px, transparent 1px),
+                linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: transform 0.1s ease;
+        }
+
+        /* Elements */
+        .element-selected {
+            outline: 2px solid #4f46e5;
+            /* Indigo 600 */
+            z-index: 100 !important;
+        }
+
+        .element-hover:hover {
+            outline: 1px dashed #6366f1;
+            cursor: move;
+        }
+
+        /* Resize Handles */
+        .resize-handle {
+            width: 10px;
+            height: 10px;
+            background: white;
+            border: 1px solid #4f46e5;
+            position: absolute;
+            z-index: 101;
+        }
+
+        .rh-se {
+            bottom: -5px;
+            right: -5px;
+            cursor: se-resize;
+        }
+
+        /* Text Editing - CRITICAL FIXES */
+        .editable-active {
+            cursor: text !important;
+            outline: 2px dashed #4f46e5;
+            background: rgba(255, 255, 255, 0.8);
+            min-height: 1em;
+            user-select: text !important;
+            /* Allows highlighting/caret */
+            -webkit-user-select: text !important;
+        }
+
+        /* Table Styling */
+        .pix-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .pix-table td,
+        .pix-table th {
+            border: 1px solid #000;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden text-slate-800 select-none">
+
+    <!-- TOP BAR -->
+    <header
+        class="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-50 shadow-sm shrink-0">
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <div class="bg-indigo-600 text-white font-bold px-2 py-1 rounded text-sm">Pix Pro</div>
+            </div>
+            <div class="h-6 w-px bg-gray-300"></div>
+
+            <!-- History Controls -->
+            <div class="flex gap-1">
+                <button onclick="undo()" class="p-2 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30"
+                    id="btn-undo" title="Undo (Ctrl+Z)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 7v6h6" />
+                        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+                    </svg>
+                </button>
+                <button onclick="redo()" class="p-2 hover:bg-gray-100 rounded text-gray-600 disabled:opacity-30"
+                    id="btn-redo" title="Redo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 7v6h-6" />
+                        <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 3.7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tool Actions -->
+        <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-lg">
+            <button onclick="addText()" class="p-2 hover:bg-white rounded text-gray-700 transition" title="Add Text">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="4 7 4 4 20 4 20 7" />
+                    <line x1="9" y1="20" x2="15" y2="20" />
+                    <line x1="12" y1="4" x2="12" y2="20" />
+                </svg>
+            </button>
+            <button onclick="addBox()" class="p-2 hover:bg-white rounded text-gray-700 transition" title="Add Shape">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                </svg>
+            </button>
+            <button onclick="document.getElementById('img-upload').click()"
+                class="p-2 hover:bg-white rounded text-gray-700 transition" title="Add Image">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                </svg>
+            </button>
+            <button onclick="addTable()" class="p-2 hover:bg-white rounded text-gray-700 transition" title="Add Table">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" />
+                </svg>
+            </button>
+            <input type="file" id="img-upload" class="hidden" accept="image/*" onchange="handleImageUpload(this)">
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="saveProject()" class="text-xs font-semibold text-gray-600 hover:text-indigo-600">Save
+                Project</button>
+            <button onclick="document.getElementById('load-upload').click()"
+                class="text-xs font-semibold text-gray-600 hover:text-indigo-600">Load</button>
+            <input type="file" id="load-upload" class="hidden" accept=".pix" onchange="loadProject(this)">
+
+            <button onclick="exportPDF()"
+                class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded text-sm font-medium shadow-md transition">
+                Export PDF
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- SIDEBAR: PAGES -->
+        <aside class="w-48 bg-white border-r border-gray-200 flex flex-col shrink-0 z-10">
+            <div class="p-4 border-b">
+                <button onclick="addPage()"
+                    class="w-full flex items-center justify-center gap-2 border border-dashed border-gray-300 hover:border-indigo-500 hover:text-indigo-600 py-2 rounded text-sm text-gray-500 transition">
+                    <span>+ Add Page</span>
+                </button>
+            </div>
+            <div id="pages-list" class="flex-1 overflow-y-auto p-3 space-y-3">
+                <!-- Pages injected here -->
+            </div>
+        </aside>
+
+        <!-- CANVAS AREA -->
+        <main class="flex-1 overflow-auto bg-gray-100 flex justify-center p-10 relative" id="main-scroll"
+            onclick="deselectAll()">
+
+            <!-- Zoom Floater -->
+            <div class="absolute top-4 left-4 bg-white shadow-md rounded-md flex items-center p-1 z-20">
+                <button onclick="updateZoom(-0.1)"
+                    class="w-8 h-8 flex items-center justify-center hover:bg-gray-100 text-gray-600">-</button>
+                <span id="zoom-level" class="text-xs w-12 text-center font-mono">100%</span>
+                <button onclick="updateZoom(0.1)"
+                    class="w-8 h-8 flex items-center justify-center hover:bg-gray-100 text-gray-600">+</button>
+            </div>
+
+            <!-- The A4 Canvas -->
+            <div id="canvas-workspace" class="relative origin-top" style="width: 595px; height: 842px;">
+                <!-- Elements injected here -->
+            </div>
+        </main>
+
+        <!-- SIDEBAR: PROPERTIES -->
+        <aside class="w-72 bg-white border-l border-gray-200 flex flex-col shrink-0 z-10">
+            <div class="h-12 border-b border-gray-200 flex justify-between items-center px-4 bg-gray-50">
+                <span class="text-xs font-bold uppercase text-gray-500 tracking-wider">Properties</span>
+                <button onclick="deleteSelectedElement()" class="text-red-500 hover:bg-red-100 p-1 rounded"
+                    title="Delete">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                </button>
+            </div>
+            <div id="properties-panel" class="flex-1 overflow-y-auto p-5 space-y-6">
+                <!-- Property Inputs injected here -->
+                <div class="flex flex-col items-center justify-center h-64 text-gray-400 text-sm gap-2 opacity-60">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    </svg>
+                    <span>Select an item to edit</span>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- APP LOGIC -->
+    <script>
+        // --- CONSTANTS ---
+        const A4_WIDTH = 595;
+        const A4_HEIGHT = 842;
+        const SNAP = 10;
+
+        // --- STATE ---
+        const state = {
+            pages: [[]],
+            currentPage: 0,
+            selection: null,
+            editingId: null, // ID of element being text-edited
+            zoom: 1,
+            drag: null,
+            history: [],
+            historyStep: -1
+        };
+
+        // --- INIT ---
+        const workspace = document.getElementById('canvas-workspace');
+
+        const savedData = localStorage.getItem('pix_project');
+        if (savedData) {
+            try {
+                const parsed = JSON.parse(savedData);
+                state.pages = parsed.pages;
+            } catch (e) { console.error('Save file corrupt'); }
+        }
+
+        saveHistory(); // Initial state
+        render();
+
+        // --- GLOBAL EVENTS ---
+
+        window.addEventListener('mousemove', (e) => {
+            if (!state.drag) return;
+
+            const deltaX = (e.clientX - state.drag.startX) / state.zoom;
+            const deltaY = (e.clientY - state.drag.startY) / state.zoom;
+            const el = getElement(state.selection);
+            if (!el) return;
+
+            if (state.drag.mode === 'move') {
+                el.x = Math.round((state.drag.initial.x + deltaX) / SNAP) * SNAP;
+                el.y = Math.round((state.drag.initial.y + deltaY) / SNAP) * SNAP;
+            } else if (state.drag.mode === 'resize') {
+                el.width = Math.max(20, state.drag.initial.width + deltaX);
+                el.height = Math.max(20, state.drag.initial.height + deltaY);
+            }
+
+            renderCanvas();
+            renderProperties();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (state.drag) {
+                state.drag = null;
+                saveHistory();
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (state.editingId) return; // Ignore if typing text
+
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                deleteSelectedElement();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+                undo();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                saveProject();
+            }
+        });
+
+        // --- CORE FUNCTIONS ---
+
+        function getElement(id) {
+            return state.pages[state.currentPage].find(e => e.id === id);
+        }
+
+        function deselectAll() {
+            if (state.editingId) {
+                // Save changes from editing before deselecting
+                state.editingId = null;
+                saveHistory();
+            }
+            state.selection = null;
+            render();
+        }
+
+        function selectElement(e, id) {
+            e.stopPropagation();
+            if (state.editingId === id) return; // Already editing, let browser handle cursor move
+
+            // If editing another element, finish that first
+            if (state.editingId && state.editingId !== id) {
+                state.editingId = null;
+                saveHistory();
+            }
+
+            state.selection = id;
+
+            const el = getElement(id);
+            state.drag = {
+                mode: e.target.classList.contains('resize-handle') ? 'resize' : 'move',
+                startX: e.clientX,
+                startY: e.clientY,
+                initial: { ...el }
+            };
+            render();
+        }
+
+        function enableEditing(e, id) {
+            e.stopPropagation();
+            const el = getElement(id);
+            if (el.type === 'text') {
+                state.editingId = id;
+                state.selection = id;
+                state.drag = null; // Ensure we aren't dragging
+                render();
+
+                // Auto-focus and place caret at end
+                setTimeout(() => {
+                    const domEl = document.getElementById(`el-${id}`);
+                    if (domEl) {
+                        domEl.focus();
+                        const range = document.createRange();
+                        const sel = window.getSelection();
+                        range.selectNodeContents(domEl);
+                        range.collapse(false);
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                    }
+                }, 10);
+            }
+        }
+
+        // --- HISTORY & SAVING ---
+
+        function saveHistory() {
+            if (state.historyStep < state.history.length - 1) {
+                state.history = state.history.slice(0, state.historyStep + 1);
+            }
+            const snapshot = JSON.parse(JSON.stringify(state.pages));
+            state.history.push(snapshot);
+            state.historyStep++;
+            if (state.history.length > 50) {
+                state.history.shift();
+                state.historyStep--;
+            }
+            localStorage.setItem('pix_project', JSON.stringify({ pages: state.pages }));
+            updateUndoUI();
+        }
+
+        function undo() {
+            if (state.historyStep > 0) {
+                state.historyStep--;
+                state.pages = JSON.parse(JSON.stringify(state.history[state.historyStep]));
+                render();
+                updateUndoUI();
+            }
+        }
+
+        function redo() {
+            if (state.historyStep < state.history.length - 1) {
+                state.historyStep++;
+                state.pages = JSON.parse(JSON.stringify(state.history[state.historyStep]));
+                render();
+                updateUndoUI();
+            }
+        }
+
+        function updateUndoUI() {
+            document.getElementById('btn-undo').disabled = state.historyStep <= 0;
+            document.getElementById('btn-redo').disabled = state.historyStep >= state.history.length - 1;
+        }
+
+        // --- RENDERERS ---
+
+        function render() {
+            renderPagesList();
+            renderCanvas();
+            renderProperties();
+            document.getElementById('zoom-level').innerText = Math.round(state.zoom * 100) + '%';
+            workspace.style.transform = `scale(${state.zoom})`;
+        }
+
+        function renderPagesList() {
+            const list = document.getElementById('pages-list');
+            list.innerHTML = state.pages.map((_, i) => `
+                <div onclick="switchPage(${i})" class="group relative p-2 rounded border cursor-pointer flex flex-col items-center gap-2 transition ${state.currentPage === i ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500' : 'border-gray-200 bg-gray-50 hover:bg-white'}">
+                    <div class="text-xs font-bold text-gray-500">Page ${i + 1}</div>
+                    <div class="w-12 h-16 bg-white border border-gray-300 shadow-sm"></div>
+                </div>
+            `).join('');
+        }
+
+        function renderCanvas() {
+            workspace.innerHTML = '';
+            const elements = state.pages[state.currentPage];
+
+            elements.forEach(el => {
+                const div = document.createElement('div');
+                div.id = `el-${el.id}`;
+
+                div.style.position = 'absolute';
+                div.style.left = el.x + 'px';
+                div.style.top = el.y + 'px';
+                div.style.width = el.width + 'px';
+                div.style.height = el.height + 'px';
+                div.style.transform = `rotate(${el.rotation || 0}deg)`;
+                div.style.opacity = el.opacity !== undefined ? el.opacity : 1;
+
+                div.className = `absolute select-none group ${state.selection === el.id ? 'element-selected' : 'element-hover'} ${state.editingId === el.id ? 'editable-active' : ''}`;
+
+                // Logic for Editing vs Selecting
+                if (state.editingId === el.id) {
+                    // Editing Mode
+                    div.contentEditable = true;
+                    div.onmousedown = (e) => e.stopPropagation(); // Stop drag so cursor can move
+                    div.oninput = (e) => { el.content = e.target.innerText; };
+                    div.onblur = () => { deselectAll(); };
+                } else {
+                    // Selection Mode
+                    div.onmousedown = (e) => selectElement(e, el.id);
+                    div.ondblclick = (e) => enableEditing(e, el.id);
+                }
+
+                if (el.type === 'text') {
+                    div.style.fontSize = (el.fontSize || 16) + 'px';
+                    div.style.color = el.color || '#000';
+                    div.style.fontFamily = el.fontFamily || 'Inter';
+                    div.style.fontWeight = el.fontWeight || 'normal';
+                    div.style.fontStyle = el.fontStyle || 'normal';
+                    div.style.textDecoration = el.textDecoration || 'none';
+                    div.style.textAlign = el.textAlign || 'left';
+                    div.style.lineHeight = el.lineHeight || 1.2;
+                    div.style.padding = '5px';
+                    div.innerText = el.content;
+                    if (!state.editingId) div.title = "Double click to edit";
+                }
+                else if (el.type === 'box') {
+                    div.style.backgroundColor = el.backgroundColor;
+                    div.style.border = `${el.borderWidth || 1}px solid ${el.borderColor}`;
+                    div.style.borderRadius = (el.borderRadius || 0) + 'px';
+                }
+                else if (el.type === 'image') {
+                    div.style.borderRadius = (el.borderRadius || 0) + 'px';
+                    div.style.overflow = 'hidden';
+                    const img = document.createElement('img');
+                    img.src = el.src;
+                    img.className = "w-full h-full pointer-events-none";
+                    img.style.objectFit = el.objectFit || 'cover';
+                    div.appendChild(img);
+                }
+                else if (el.type === 'table') {
+                    div.style.overflow = 'hidden';
+                    let tableHTML = `<table class="pix-table" style="border: ${el.borderWidth || 1}px solid ${el.borderColor || '#000'}">`;
+                    for (let r = 0; r < el.rows; r++) {
+                        tableHTML += `<tr style="height: ${100 / el.rows}%">`;
+                        for (let c = 0; c < el.cols; c++) {
+                            const isHeader = (el.hasHeader && r === 0);
+                            const bg = isHeader ? '#f3f4f6' : 'transparent';
+                            const weight = isHeader ? 'bold' : 'normal';
+                            tableHTML += `<td style="border: ${el.borderWidth || 1}px solid ${el.borderColor}; background:${bg}; font-weight:${weight}; padding:${el.cellPadding || 4}px"></td>`;
+                        }
+                        tableHTML += `</tr>`;
+                    }
+                    tableHTML += `</table>`;
+                    div.innerHTML = tableHTML;
+                }
+
+                if (state.selection === el.id && state.editingId !== el.id) {
+                    const handle = document.createElement('div');
+                    handle.className = 'resize-handle rh-se';
+                    div.appendChild(handle);
+                }
+
+                workspace.appendChild(div);
+            });
+        }
+
+        function renderProperties() {
+            const panel = document.getElementById('properties-panel');
+            const el = getElement(state.selection);
+
+            if (!el) {
+                panel.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-gray-400 text-sm gap-2 opacity-60"><p>No selection</p></div>`;
+                return;
+            }
+
+            let html = `<div class="space-y-6 animate-fade-in">`;
+
+            html += `
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase">Layout</label>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <div class="bg-gray-50 p-2 rounded border flex justify-between">
+                            <span class="text-xs text-gray-400">X</span>
+                            <input type="number" onchange="updateProp('x', parseInt(this.value))" value="${el.x}" class="w-12 text-right bg-transparent text-sm outline-none">
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded border flex justify-between">
+                            <span class="text-xs text-gray-400">Y</span>
+                            <input type="number" onchange="updateProp('y', parseInt(this.value))" value="${el.y}" class="w-12 text-right bg-transparent text-sm outline-none">
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded border flex justify-between">
+                            <span class="text-xs text-gray-400">W</span>
+                            <input type="number" onchange="updateProp('width', parseInt(this.value))" value="${el.width}" class="w-12 text-right bg-transparent text-sm outline-none">
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded border flex justify-between">
+                            <span class="text-xs text-gray-400">H</span>
+                            <input type="number" onchange="updateProp('height', parseInt(this.value))" value="${el.height}" class="w-12 text-right bg-transparent text-sm outline-none">
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (el.type === 'text') {
+                html += `
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase">Typography</label>
+                    <div class="mt-2 space-y-3">
+                        <select onchange="updateProp('fontFamily', this.value)" class="w-full p-2 border rounded text-sm bg-white">
+                            <option value="Inter" ${el.fontFamily === 'Inter' ? 'selected' : ''}>Inter (Default)</option>
+                            <option value="Helvetica" ${el.fontFamily === 'Helvetica' ? 'selected' : ''}>Helvetica</option>
+                            <option value="Times New Roman" ${el.fontFamily === 'Times New Roman' ? 'selected' : ''}>Times Roman</option>
+                            <option value="Courier New" ${el.fontFamily === 'Courier New' ? 'selected' : ''}>Courier</option>
+                        </select>
+                        
+                        <div class="flex gap-2">
+                            <input type="number" onchange="updateProp('fontSize', parseInt(this.value))" value="${el.fontSize}" class="flex-1 border rounded p-2 text-sm">
+                            <input type="color" onchange="updateProp('color', this.value)" value="${el.color}" class="h-9 w-9 border rounded cursor-pointer">
+                        </div>
+
+                        <div class="flex border rounded overflow-hidden">
+                             <button onclick="toggleStyle('fontWeight', 'bold')" class="flex-1 p-2 hover:bg-gray-50 ${el.fontWeight === 'bold' ? 'bg-indigo-100 text-indigo-600' : ''}"><b>B</b></button>
+                             <button onclick="toggleStyle('fontStyle', 'italic')" class="flex-1 p-2 hover:bg-gray-50 ${el.fontStyle === 'italic' ? 'bg-indigo-100 text-indigo-600' : ''}"><i>I</i></button>
+                             <button onclick="toggleStyle('textDecoration', 'underline')" class="flex-1 p-2 hover:bg-gray-50 ${el.textDecoration === 'underline' ? 'bg-indigo-100 text-indigo-600' : ''}"><u>U</u></button>
+                        </div>
+                        
+                        <div class="flex border rounded overflow-hidden">
+                             <button onclick="updateProp('textAlign', 'left')" class="flex-1 p-2 flex justify-center items-center hover:bg-gray-50 ${el.textAlign === 'left' ? 'bg-indigo-100 text-indigo-600' : ''}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                             </button>
+                             <button onclick="updateProp('textAlign', 'center')" class="flex-1 p-2 flex justify-center items-center hover:bg-gray-50 ${el.textAlign === 'center' ? 'bg-indigo-100 text-indigo-600' : ''}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="10" x2="7" y2="10"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="7" y2="18"/></svg>
+                             </button>
+                             <button onclick="updateProp('textAlign', 'right')" class="flex-1 p-2 flex justify-center items-center hover:bg-gray-50 ${el.textAlign === 'right' ? 'bg-indigo-100 text-indigo-600' : ''}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+                             </button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (el.type === 'image') {
+                html += `
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase">Image Styles</label>
+                    <div class="mt-2 space-y-3">
+                        <div>
+                            <span class="text-xs text-gray-600 block mb-1">Rotation: ${el.rotation || 0}°</span>
+                            <input type="range" min="0" max="360" value="${el.rotation || 0}" oninput="updateProp('rotation', parseInt(this.value))" class="w-full">
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-600 block mb-1">Opacity: ${(el.opacity || 1) * 100}%</span>
+                            <input type="range" min="0" max="1" step="0.1" value="${el.opacity || 1}" oninput="updateProp('opacity', parseFloat(this.value))" class="w-full">
+                        </div>
+                        <div>
+                            <span class="text-xs text-gray-600 block mb-1">Radius: ${el.borderRadius || 0}px</span>
+                            <input type="range" min="0" max="100" value="${el.borderRadius || 0}" oninput="updateProp('borderRadius', parseInt(this.value))" class="w-full">
+                        </div>
+                        <div class="flex items-center gap-2">
+                             <span class="text-xs text-gray-600">Fill Mode:</span>
+                             <button onclick="updateProp('objectFit', 'cover')" class="text-xs border px-2 py-1 rounded ${el.objectFit !== 'contain' ? 'bg-indigo-100 border-indigo-500' : ''}">Cover</button>
+                             <button onclick="updateProp('objectFit', 'contain')" class="text-xs border px-2 py-1 rounded ${el.objectFit === 'contain' ? 'bg-indigo-100 border-indigo-500' : ''}">Fit</button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (el.type === 'table') {
+                html += `
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase">Table Config</label>
+                    <div class="mt-2 space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <span class="text-xs text-gray-500">Rows</span>
+                                <input type="number" min="1" value="${el.rows}" onchange="updateProp('rows', parseInt(this.value))" class="w-full border rounded p-1 text-sm">
+                            </div>
+                            <div>
+                                <span class="text-xs text-gray-500">Cols</span>
+                                <input type="number" min="1" value="${el.cols}" onchange="updateProp('cols', parseInt(this.value))" class="w-full border rounded p-1 text-sm">
+                            </div>
+                        </div>
+                        
+                         <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="checkbox" onchange="updateProp('hasHeader', this.checked)" ${el.hasHeader ? 'checked' : ''}>
+                            Header Row (Grey)
+                        </label>
+                        
+                        <div>
+                            <span class="text-xs text-gray-500">Cell Padding</span>
+                            <input type="range" min="0" max="20" value="${el.cellPadding || 4}" oninput="updateProp('cellPadding', parseInt(this.value))" class="w-full">
+                        </div>
+                         <div>
+                            <span class="text-xs text-gray-500">Border Width</span>
+                            <input type="range" min="0" max="5" value="${el.borderWidth || 1}" oninput="updateProp('borderWidth', parseInt(this.value))" class="w-full">
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            html += `
+                <div class="pt-4 border-t">
+                     <label class="text-xs font-bold text-gray-400 uppercase">Order</label>
+                     <div class="flex gap-2 mt-2">
+                         <button onclick="moveLayer('front')" class="flex-1 py-1 bg-white border rounded hover:bg-gray-50 text-xs text-gray-600">Bring Front</button>
+                         <button onclick="moveLayer('back')" class="flex-1 py-1 bg-white border rounded hover:bg-gray-50 text-xs text-gray-600">Send Back</button>
+                     </div>
+                </div>
+            `;
+
+            html += `</div>`;
+            panel.innerHTML = html;
+        }
+
+        function updateProp(key, val) {
+            const el = getElement(state.selection);
+            if (el) {
+                el[key] = val;
+                render();
+            }
+        }
+
+        function toggleStyle(prop, val) {
+            const el = getElement(state.selection);
+            el[prop] = el[prop] === val ? 'normal' : val;
+            render();
+        }
+
+        function addText() {
+            state.pages[state.currentPage].push({
+                id: Date.now(), type: 'text', x: 50, y: 50, width: 200, height: 40,
+                content: 'Double click to edit', fontSize: 20, color: '#000000',
+                fontFamily: 'Inter', align: 'left'
+            });
+            saveHistory(); render();
+        }
+
+        function addBox() {
+            state.pages[state.currentPage].push({
+                id: Date.now(), type: 'box', x: 100, y: 100, width: 100, height: 100,
+                backgroundColor: '#cbd5e1', borderColor: '#94a3b8', borderWidth: 1, borderRadius: 0
+            });
+            saveHistory(); render();
+        }
+
+        function addTable() {
+            state.pages[state.currentPage].push({
+                id: Date.now(), type: 'table', x: 50, y: 150, width: 400, height: 200,
+                rows: 4, cols: 3, hasHeader: true, borderColor: '#000', borderWidth: 1, cellPadding: 5
+            });
+            saveHistory(); render();
+        }
+
+        function handleImageUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    state.pages[state.currentPage].push({
+                        id: Date.now(), type: 'image', x: 50, y: 50, width: 200, height: 200,
+                        src: e.target.result, rotation: 0, opacity: 1, borderRadius: 0, objectFit: 'cover'
+                    });
+                    saveHistory(); render();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+            input.value = '';
+        }
+
+        function addPage() { state.pages.push([]); state.currentPage = state.pages.length - 1; saveHistory(); render(); }
+        function switchPage(i) { state.currentPage = i; deselectAll(); }
+
+        function deleteSelectedElement() {
+            if (!state.selection) return;
+            state.pages[state.currentPage] = state.pages[state.currentPage].filter(e => e.id !== state.selection);
+            deselectAll(); saveHistory();
+        }
+
+        function moveLayer(dir) {
+            if (!state.selection) return;
+            const arr = state.pages[state.currentPage];
+            const idx = arr.findIndex(e => e.id === state.selection);
+            const [item] = arr.splice(idx, 1);
+            if (dir === 'front') arr.push(item); else arr.unshift(item);
+            saveHistory(); render();
+        }
+
+        function updateZoom(delta) { state.zoom = Math.max(0.2, Math.min(3, state.zoom + delta)); render(); }
+
+        function saveProject() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ pages: state.pages }));
+            const a = document.createElement('a');
+            a.href = dataStr; a.download = "project.pix"; a.click();
+        }
+
+        function loadProject(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    state.pages = parsed.pages;
+                    state.currentPage = 0;
+                    saveHistory(); render();
+                } catch (err) { alert('Invalid file'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'px', format: [A4_WIDTH, A4_HEIGHT] });
+
+            state.pages.forEach((pageEls, i) => {
+                if (i > 0) doc.addPage();
+
+                pageEls.forEach(el => {
+                    if (el.type === 'text') {
+                        doc.setFontSize(el.fontSize);
+                        doc.setTextColor(el.color);
+                        let style = 'normal';
+                        if (el.fontWeight === 'bold') style = 'bold';
+                        if (el.fontStyle === 'italic') style = 'italic';
+                        if (el.fontWeight === 'bold' && el.fontStyle === 'italic') style = 'bolditalic';
+
+                        let font = 'helvetica';
+                        if (el.fontFamily.includes('Times')) font = 'times';
+                        if (el.fontFamily.includes('Courier')) font = 'courier';
+
+                        doc.setFont(font, style);
+                        doc.text(el.content, el.x, el.y + el.fontSize);
+
+                        if (el.textDecoration === 'underline') {
+                            const w = doc.getTextWidth(el.content);
+                            doc.setDrawColor(el.color);
+                            doc.line(el.x, el.y + el.fontSize + 2, el.x + w, el.y + el.fontSize + 2);
+                        }
+                    }
+                    else if (el.type === 'box') {
+                        doc.setFillColor(el.backgroundColor);
+                        doc.setDrawColor(el.borderColor);
+                        doc.setLineWidth(el.borderWidth || 1);
+                        if (el.borderRadius > 0) {
+                            doc.roundedRect(el.x, el.y, el.width, el.height, el.borderRadius, el.borderRadius, 'FD');
+                        } else {
+                            doc.rect(el.x, el.y, el.width, el.height, 'FD');
+                        }
+                    }
+                    else if (el.type === 'image') {
+                        doc.addImage(el.src, 'JPEG', el.x, el.y, el.width, el.height, '', 'FAST', el.rotation);
+                    }
+                    else if (el.type === 'table') {
+                        doc.setDrawColor(el.borderColor);
+                        doc.setLineWidth(el.borderWidth);
+                        const cellW = el.width / el.cols;
+                        const cellH = el.height / el.rows;
+
+                        for (let r = 0; r < el.rows; r++) {
+                            if (r === 0 && el.hasHeader) {
+                                doc.setFillColor(243, 244, 246);
+                                for (let c = 0; c < el.cols; c++) {
+                                    doc.rect(el.x + c * cellW, el.y + r * cellH, cellW, cellH, 'FD');
+                                }
+                            } else {
+                                for (let c = 0; c < el.cols; c++) {
+                                    doc.rect(el.x + c * cellW, el.y + r * cellH, cellW, cellH);
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            doc.save('document.pdf');
+        }
+    </script>
+</body>
+
+</html>
