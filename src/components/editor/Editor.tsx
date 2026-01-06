@@ -5,14 +5,57 @@ import EditorHeader from "@/components/editor/EditorHeader";
 import Sidebar from "@/components/editor/Sidebar";
 import PropertiesPanel from "@/components/editor/PropertiesPanel";
 import Canvas from "@/components/editor/Canvas";
-import { useEffect } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { updateProject } from "@/actions/projects";
+import { Page } from "@/lib/types"; // Make sure types are exported or inferred
 
-export default function EditorPage() {
+interface EditorProps {
+    projectId: string;
+    initialData?: any;
+}
 
+export default function Editor({ projectId, initialData }: EditorProps) {
     const {
         undo, redo, deleteElement, selection,
-        duplicateElement, updateElement, pages, currentPage
+        duplicateElement, updateElement, pages, currentPage, loadProject
     } = useStore();
+
+    const [saving, setSaving] = useState(false);
+    const [lastSaved, setLastSaved] = useState<Date | null>(null);
+
+    // Hydrate state on mount
+    useEffect(() => {
+        if (initialData) {
+            const pagesData = initialData.pages ||
+                (Array.isArray(initialData) ? initialData : null);
+
+            if (pagesData && Array.isArray(pagesData)) {
+                loadProject({ pages: pagesData });
+            } else {
+                // Fallback / Repair if data is corrupted
+                loadProject({ pages: [{ elements: [] }] });
+            }
+        }
+    }, [initialData, loadProject]);
+
+    // Auto-save logic
+    useEffect(() => {
+        const timeout = setTimeout(async () => {
+            setSaving(true);
+            try {
+                await updateProject(projectId, {
+                    jsonState: { pages }
+                });
+                setLastSaved(new Date());
+            } catch (error) {
+                console.error("Auto-save failed:", error);
+            } finally {
+                setSaving(false);
+            }
+        }, 10000); // 10 seconds debounce
+
+        return () => clearTimeout(timeout);
+    }, [pages, projectId]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -91,6 +134,12 @@ export default function EditorPage() {
     return (
         <div className="h-screen flex flex-col overflow-hidden text-slate-800 bg-white">
             <EditorHeader />
+
+            {/* Saving Indicator Overlay or Integrated in Header (Ideally pass props to Header) */}
+            <div className="absolute top-4 right-4 z-50 text-xs font-mono bg-black/80 text-white px-2 py-1 rounded pointer-events-none opacity-50">
+                {saving ? "Saving..." : lastSaved ? `Saved ${lastSaved.toLocaleTimeString()}` : "Ready"}
+            </div>
+
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />
                 <Canvas />

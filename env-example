@@ -1,0 +1,20 @@
+# Database
+DATABASE_URL="mongodb+srv://..."
+
+# Auth
+AUTH_SECRET="run npx auth secret to generate"
+AUTH_URL="http://localhost:3000"
+AUTH_GOOGLE_ID=""
+AUTH_GOOGLE_SECRET=""
+
+# Email (Resend)
+RESEND_API_KEY="re_..."
+# Use your verified domain here (e.g. login@info.basilaslam.com)
+EMAIL_FROM="onboarding@resend.dev"
+
+# Payments
+RAZORPAY_KEY_ID=""
+RAZORPAY_KEY_SECRET=""
+
+# App
+NEXT_PUBLIC_APP_URL="http://localhost:3000"

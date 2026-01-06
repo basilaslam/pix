@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
+  /* Light Mode Defaults */
   --background: #ffffff;
   --foreground: #171717;
+
+  /* PixelPDF Design Tokens (Light Mode - Mapped to sensible defaults) */
+  --color-void: #0A0A0B;
+  --color-surface: #f4f4f5;
+  /* Zinc-100 */
+  --color-surface-elevated: #ffffff;
+  --color-border: #e4e4e7;
+  /* Zinc-200 */
+  --color-border-highlight: #d4d4d8;
+  /* Zinc-300 */
+  --color-accent-primary: #6366F1;
+  --color-accent-secondary: #A855F7;
+  --color-text-primary: #09090b;
+  /* Zinc-950 */
+  --color-text-secondary: #71717a;
+  /* Zinc-500 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-void: var(--color-void);
+  --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-border: var(--color-border);
+  --color-border-highlight: var(--color-border-highlight);
+  --color-accent-primary: var(--color-accent-primary);
+  --color-accent-secondary: var(--color-accent-secondary);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Dark Mode overrides via class */
+:root[class~="dark"],
+.dark {
+  --background: #0A0A0B;
+  --foreground: #EDEDEF;
+
+  --color-void: #0A0A0B;
+  --color-surface: #161618;
+  --color-surface-elevated: #1C1C1F;
+  --color-border: #27272A;
+  --color-border-highlight: #3F3F46;
+  --color-text-primary: #EDEDEF;
+  --color-text-secondary: #A1A1AA;
+
+  /* Indicate to browser/Tailwind that we are in dark mode */
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
