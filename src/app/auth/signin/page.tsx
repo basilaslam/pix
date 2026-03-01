@@ -1,29 +1,50 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { useState, Suspense, useEffect } from "react";
 import { Command, Mail, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 
-export default function SignInPage() {
+function SignInContent() {
     const [email, setEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    const searchParams = useSearchParams();
+
+    useEffect(() => {
+        const error = searchParams.get("error");
+        if (error === "OAuthAccountNotLinked") {
+            toast.error("Account already exists with a different provider. Please sign in with the original provider.");
+        } else if (error) {
+            toast.error("An error occurred during sign in. Please try again.");
+        }
+    }, [searchParams]);
 
     const handleEmailSignIn = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!email) return;
 
         setIsLoading(true);
-        await signIn("nodemailer", { email, callbackUrl: "/dashboard" });
-        setIsLoading(false);
+        try {
+            await signIn("nodemailer", { email, callbackUrl: "/dashboard" });
+            toast.success("Check your email for the magic link!");
+        } catch (error) {
+            toast.error("Failed to send magic link. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const handleGoogleSignIn = async () => {
         setIsGoogleLoading(true);
-        await signIn("google", { callbackUrl: "/dashboard" });
-        // Keep loading state until redirect
+        try {
+            await signIn("google", { callbackUrl: "/dashboard" });
+        } catch (error) {
+            toast.error("Failed to initiate Google sign in");
+            setIsGoogleLoading(false);
+        }
     };
 
     return (
@@ -73,7 +94,7 @@ export default function SignInPage() {
                         <button
                             onClick={handleGoogleSignIn}
                             disabled={isGoogleLoading || isLoading}
-                            className="w-full flex items-center justify-center gap-3 bg-white text-black hover:bg-gray-200 font-semibold py-3 px-4 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full flex items-center justify-center gap-3 bg-white text-black hover:bg-gray-200 font-semibold py-3 px-4 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
                             {isGoogleLoading ? (
                                 <Loader2 className="animate-spin" size={20} />
@@ -131,7 +152,7 @@ export default function SignInPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading || isGoogleLoading}
-                                className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl transition-all disabled:opacity-50"
+                                className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl transition-all disabled:opacity-50 cursor-pointer"
                             >
                                 {isLoading ? <Loader2 className="animate-spin" size={20} /> : "Sign in with Email"}
                                 {!isLoading && <ArrowRight size={18} />}
@@ -153,5 +174,13 @@ export default function SignInPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+export default function SignInPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-black flex items-center justify-center text-white">Loading...</div>}>
+            <SignInContent />
+        </Suspense>
     );
 }

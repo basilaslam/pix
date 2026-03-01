@@ -8,13 +8,15 @@ import Canvas from "@/components/editor/Canvas";
 import { useEffect, useState, useCallback } from "react";
 import { updateProject } from "@/actions/projects";
 import { Page } from "@/lib/types"; // Make sure types are exported or inferred
+import { toast } from "sonner";
 
 interface EditorProps {
     projectId: string;
     initialData?: any;
+    user?: any;
 }
 
-export default function Editor({ projectId, initialData }: EditorProps) {
+export default function Editor({ projectId, initialData, user }: EditorProps) {
     const {
         undo, redo, deleteElement, selection,
         duplicateElement, updateElement, pages, currentPage, loadProject
@@ -38,6 +40,22 @@ export default function Editor({ projectId, initialData }: EditorProps) {
         }
     }, [initialData, loadProject]);
 
+    const handleManualSave = async () => {
+        setSaving(true);
+        try {
+            await updateProject(projectId, {
+                jsonState: { pages }
+            });
+            setLastSaved(new Date());
+            toast.success("Project saved successfully");
+        } catch (error) {
+            console.error("Manual save failed:", error);
+            toast.error("Failed to save project");
+        } finally {
+            setSaving(false);
+        }
+    };
+
     // Auto-save logic
     useEffect(() => {
         const timeout = setTimeout(async () => {
@@ -49,6 +67,7 @@ export default function Editor({ projectId, initialData }: EditorProps) {
                 setLastSaved(new Date());
             } catch (error) {
                 console.error("Auto-save failed:", error);
+                // Optional: toast.error("Auto-save failed");
             } finally {
                 setSaving(false);
             }
@@ -62,6 +81,13 @@ export default function Editor({ projectId, initialData }: EditorProps) {
             const target = e.target as HTMLElement;
             // Ignore if typing in an input
             if (target.tagName === "INPUT" || target.isContentEditable) {
+                return;
+            }
+
+            // Save shortcut: Cmd + S
+            if ((e.metaKey || e.ctrlKey) && e.key === "s") {
+                e.preventDefault();
+                handleManualSave();
                 return;
             }
 
@@ -133,12 +159,7 @@ export default function Editor({ projectId, initialData }: EditorProps) {
 
     return (
         <div className="h-screen flex flex-col overflow-hidden text-slate-800 bg-white">
-            <EditorHeader />
-
-            {/* Saving Indicator Overlay or Integrated in Header (Ideally pass props to Header) */}
-            <div className="absolute top-4 right-4 z-50 text-xs font-mono bg-black/80 text-white px-2 py-1 rounded pointer-events-none opacity-50">
-                {saving ? "Saving..." : lastSaved ? `Saved ${lastSaved.toLocaleTimeString()}` : "Ready"}
-            </div>
+            <EditorHeader onSave={handleManualSave} isSaving={saving} />
 
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />

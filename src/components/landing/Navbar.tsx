@@ -15,6 +15,7 @@ export default function Navbar() {
     });
 
     return (
+
         <motion.nav
             layout
             initial={{ width: "100%", borderRadius: 0, top: 0, border: "0px solid transparent" }}
@@ -49,7 +50,7 @@ export default function Navbar() {
             )}
         >
             {/* Inner Container to handle width constraints in full-width mode */}
-            <div className={clsx("w-full flex items-center justify-between", !scrolled && "max-w-7xl mx-auto")}>
+            <div className={clsx("w-full flex items-center justify-between gap-4 pl-2 pr-2", !scrolled && "max-w-7xl mx-auto")}>
                 {/* Logo */}
                 <Link href="/" className="flex items-center gap-2 group">
                     <div className="bg-accent-primary text-white p-1.5 rounded-lg group-hover:scale-105 transition-transform duration-200">

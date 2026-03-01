@@ -13,6 +13,7 @@
     "@prisma/client": "^6.19.1",
     "@react-email/components": "^1.0.3",
     "@react-email/render": "^2.0.1",
+    "@react-pdf/renderer": "^4.3.2",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.27",
     "lucide-react": "^0.562.0",
@@ -27,6 +28,7 @@
     "react-theme-switch-animation": "^1.0.0",
     "resend": "^6.6.0",
     "sass": "^1.97.1",
+    "sonner": "^2.0.7",
     "stripe": "^20.1.0",
     "tailwind-merge": "^3.4.0",
     "zustand": "^5.0.9"

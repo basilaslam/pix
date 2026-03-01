@@ -4,8 +4,15 @@ import { useStore } from "@/lib/store";
 import { Undo, Redo, Type, Square, Image as ImageIcon, Table as TableIcon, Download, Save, FolderOpen } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
+import { PDFDownloadLink } from "@react-pdf/renderer";
+import { PDFRenderer } from "./PDFRenderer";
 
-export default function EditorHeader() {
+interface EditorHeaderProps {
+    onSave?: () => void;
+    isSaving?: boolean;
+}
+
+export default function EditorHeader({ onSave, isSaving }: EditorHeaderProps) {
     const {
         undo, redo, history,
         addElement, addPage,
@@ -115,8 +122,8 @@ export default function EditorHeader() {
                         <input type="file" className="hidden" accept=".pix,.json" onChange={handleLoad} ref={projectInputRef} />
                     </label>
 
-                    <button onClick={handleSave} className="text-xs font-semibold text-gray-600 hover:text-indigo-600 flex items-center gap-1 cursor-pointer">
-                        <Save size={14} /> Save
+                    <button onClick={onSave} disabled={isSaving} className="text-xs font-semibold text-gray-600 hover:text-indigo-600 flex items-center gap-1 cursor-pointer disabled:opacity-50">
+                        <Save size={14} /> {isSaving ? "Saving..." : "Save"}
                     </button>
 
                     <button onClick={() => setShowExport(true)} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded text-sm font-medium shadow-md transition cursor-pointer">
@@ -145,18 +152,28 @@ export default function EditorHeader() {
                     <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
                         <h2 className="text-xl font-bold mb-4">Export Design</h2>
                         <div className="space-y-4">
-                            <button className="w-full flex items-center justify-between p-4 border rounded-lg hover:border-indigo-500 hover:bg-indigo-50 group cursor-pointer transition">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-600">
-                                        <FileType size={20} />
-                                    </div>
-                                    <div className="text-left">
-                                        <div className="font-semibold text-slate-900">Download PDF</div>
-                                        <div className="text-xs text-slate-500">Standard PDF Document</div>
-                                    </div>
-                                </div>
-                                <ArrowRight size={16} className="opacity-0 group-hover:opacity-100 text-indigo-500 transition" />
-                            </button>
+                            <PDFDownloadLink
+                                document={<PDFRenderer pages={pages} />}
+                                fileName="design.pdf"
+                                className="w-full flex items-center justify-between p-4 border rounded-lg hover:border-indigo-500 hover:bg-indigo-50 group cursor-pointer transition no-underline text-inherit"
+                            >
+                                {({ loading }) => (
+                                    <>
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-600">
+                                                <FileType size={20} />
+                                            </div>
+                                            <div className="text-left">
+                                                <div className="font-semibold text-slate-900">
+                                                    {loading ? "Generating PDF..." : "Download PDF"}
+                                                </div>
+                                                <div className="text-xs text-slate-500">Standard PDF Document</div>
+                                            </div>
+                                        </div>
+                                        <ArrowRight size={16} className="opacity-0 group-hover:opacity-100 text-indigo-500 transition" />
+                                    </>
+                                )}
+                            </PDFDownloadLink>
 
                             <button
                                 onClick={() => {
